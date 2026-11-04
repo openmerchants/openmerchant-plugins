@@ -1,7 +1,7 @@
 {
   "name": "shop-with-openmerchant-custom",
   "displayName": "Shop with OpenMerchant Custom",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "Find and recommend products or services from merchants on OpenMerchant, compare price and availability, request quotes, and complete purchases with a saved card or app-held payment credential after in-chat approval.",
   "author": {
     "name": "OpenMerchant",

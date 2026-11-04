@@ -1,7 +1,7 @@
 {
   "name": "shop-with-openmerchant-custom-sandbox",
   "displayName": "Shop with OpenMerchant Custom (Sandbox)",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "Test Shop with OpenMerchant Custom: find products or services in the sandbox catalog and complete test purchases with a saved test card or app-held credential after in-chat approval.",
   "author": {
     "name": "OpenMerchant",

@@ -150,18 +150,47 @@ check any other option they are considering.
 - If a quote needs details the shopper hasn't given, report the advertised promotion
   and offer to check their price once they share them.
 
-## Build the cart
+## Buy in as few calls as possible
 
-- Call `shop_create_cart` once the shopper has chosen. Every item must come from the
-  same merchant, so make one cart per merchant. Pass the `attribution_id` from the
-  search that found the items, so the merchant can credit that search with the sale.
+Every tool call is a round trip the shopper waits on, so take the shortest path:
+
+1. `shop_create_checkout` straight from `line_items` once the shopper has chosen. A
+   cart is optional; skip it unless the shopper wants to keep building a basket. A
+   line priced by a quote carries the accepted offer in `dev.openmerchant.booking`
+   with its `type` and `quote_offer_id`.
+2. `shop_list_saved_payment_methods` when paying with a saved card.
+3. `shop_complete_checkout` once the shopper confirms the exact total. Its result is
+   the completed checkout, carrying the order's `id`, `label`, and `permalink_url`, so
+   report the purchase from it. `shop_get_order` is only for checking on an order
+   later.
+
+If your app loads tools through a search, search for each of these tools by its exact
+name, one name per search, and load them all before the first call. A single search
+that describes several tools at once can miss the checkout tool.
+
+## Keep the shopper posted
+
+A purchase takes several calls. Before the first one, tell the shopper in one short
+sentence what you're about to do, such as "Opening a checkout for the blender now."
+After each step, give a one-line update: the checkout total and shipping, the card
+you're about to charge, then the placed order. Each tool result already states its
+outcome, such as the checkout's state and total, so the update needs no extra call.
+
+## Hold a basket in a cart (optional)
+
+- Call `shop_create_cart` only when the shopper wants to hold items while still
+  choosing. Every item must come from the same merchant, so make one cart per
+  merchant. Pass the `attribution_id` from the search that found the items, so the
+  merchant can credit that search with the sale; a checkout opened without a cart
+  takes the same `attribution_id`.
 - To change quantities or items, call `shop_update_cart` rather than creating a
   second cart.
 - If the shopper changes their mind, release the cart with `shop_cancel_cart`.
 
 ## Prepare the checkout
 
-1. Call `shop_create_checkout` with the buyer's details and a fulfillment choice.
+1. Call `shop_create_checkout` with the `line_items` (or a `cart_id`), the buyer's
+   details, and a fulfillment choice.
 2. Read `resource_status`, the checkout's own state. `status` is only the outcome of
    the tool call.
    - `incomplete`: the messages name what is missing. Ask the shopper, then call
@@ -201,7 +230,10 @@ them.
 5. Retrying `shop_complete_checkout` with identical arguments replays the same
    completion, and a completed checkout is never charged twice. After a decline, it is
    safe to call again with a different instrument. Never call it speculatively.
-6. Confirm with `shop_get_order` and tell the shopper what happens next.
+6. The completed checkout already carries the order. Tell the shopper what they
+   bought, the total charged and to which card, and the order's `label` or
+   `permalink_url`. Call `shop_get_order` only when they later ask how the order is
+   going.
 
 `shop_cancel_checkout` abandons a checkout that was never paid. It doesn't refund a
 completed order; for a refund, the shopper contacts the merchant.
