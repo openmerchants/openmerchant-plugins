@@ -233,7 +233,8 @@ them.
 6. The completed checkout already carries the order. Tell the shopper what they
    bought, the total charged and to which card, and the order's `label` or
    `permalink_url`. Call `shop_get_order` only when they later ask how the order is
-   going.
+   going; when the conversation has no order id, `shop_list_orders` lists their
+   recent orders first.
 
 `shop_cancel_checkout` abandons a checkout that was never paid. It doesn't refund a
 completed order; for a refund, the shopper contacts the merchant.
